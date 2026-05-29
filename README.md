@@ -1,23 +1,33 @@
-Desafio Técnico – Integração, Tratamento de Dados, Banco de Dados e API
+# 📋 Desafio Técnico – Integração, Tratamento de Dados, Banco de Dados e API
 
-Este projeto foi desenvolvido como solução para o teste técnico proposto, contemplando a integração com a API pública da ANS, o tratamento e consolidação dos dados obtidos, a modelagem e importação em banco de dados MySQL, além da criação de uma API REST em Python e uma interface web em Vue.js para consumo dessas informações.
+Este projeto foi desenvolvido como solução para o teste técnico proposto, contemplando a integração com a API pública da ANS (Agência Nacional de Saúde Suplementar), o tratamento e consolidação dos dados obtidos, além da modelagem e importação em banco de dados MySQL.
 
-O projeto foi dividido em quatro etapas principais, seguindo exatamente as fases solicitadas no desafio.
+---
 
-Na primeira fase, foi desenvolvido um script em Python responsável por acessar a API pública da ANS, identificar automaticamente os três últimos trimestres disponíveis e realizar o download dos arquivos de demonstrações contábeis. Esses arquivos foram consolidados em um único CSV chamado consolidado_despesas.csv. Nessa etapa já foi realizada a normalização de dados como CNPJ e datas para facilitar as etapas seguintes.
+## 🗺️ Fases do Projeto
 
-Na segunda fase, os dados passaram por um processo de tratamento e análise. Foram corrigidas inconsistências como CNPJs inválidos, valores monetários com formatos diferentes, datas em padrões variados, campos nulos e padronização de textos como UF e razão social. A partir desse tratamento, foram gerados os arquivos despesas_agregadas.csv e operadoras.csv.
+O projeto foi dividido em três etapas principais, seguindo exatamente as diretrizes e fases solicitadas no escopo do desafio:
 
-Na terceira fase, foi realizada a modelagem do banco de dados em MySQL. Foi escolhida uma abordagem normalizada, separando as tabelas de operadoras, despesas consolidadas e dados agregados. Essa decisão foi tomada considerando o volume de dados, a possibilidade de crescimento com novos trimestres e a necessidade de realizar consultas analíticas com clareza. Para valores monetários foi utilizado o tipo DECIMAL, garantindo precisão financeira, e para datas foram utilizados campos separados de ano e trimestre, facilitando as análises.
+### 🔍 Fase 1: Consumo de Dados & Engenharia Reversa
+* **Extração Automatizada:** Desenvolvimento de um script em Python responsável por acessar de forma dinâmica a API pública da ANS.
+* **Identificação de Dados:** O script identifica automaticamente os **três últimos trimestres disponíveis** na plataforma.
+* **Download & Consolidação:** Realização do download dos arquivos originais de prevenção/demonstrações contábeis e consolidação dos dados em um único arquivo unificado chamado `consolidado_despesas.csv`.
+* **Normalização Primária:** Aplicação das primeiras regras de limpeza e padronização, corrigindo e normalizando dados essenciais como **CNPJ** e formatos de **datas** para facilitar as etapas seguintes de processamento.
 
-A importação dos dados para o banco foi feita utilizando tabelas de staging (stg_), permitindo tratar inconsistências antes da inserção final e registrar problemas na tabela import_erros para auditoria. Foram tratados casos de valores nulos, strings em campos numéricos, datas inconsistentes e CNPJs inválidos.
+### 🧹 Fase 2: Tratamento & Sanetização de Dados
+Nesta etapa, os dados brutos passaram por um rigoroso processo de auditoria, tratamento e análise para garantir a integridade das informações. Foram corrigidas inconsistências críticas, tais como:
+* CNPJs inválidos ou mal formatados.
+* Valores monetários com formatos e separadores divergentes.
+* Datas registradas em padrões variados.
+* Tratamento e preenchimento de campos nulos.
+* Padronização de strings textuais (como siglas de **UF** e registros de **Razão Social**).
 
-Também foram desenvolvidas as queries analíticas solicitadas no desafio, incluindo o cálculo de crescimento percentual entre trimestres, a distribuição de despesas por UF com média por operadora e a identificação de operadoras que ficaram acima da média em pelo menos dois dos três trimestres analisados.
+> 💾 **Resultado do Tratamento:** A partir dessa limpeza profunda, o script gerou os arquivos refinados de saída: `despesas_agregadas.csv` e `operadoras.csv`.
 
-Na quarta fase, foi desenvolvida uma API REST utilizando FastAPI. A escolha do FastAPI foi feita pela sua performance, simplicidade e geração automática de documentação. A paginação adotada foi do tipo offset-based, suficiente para o volume de dados e simples de integrar com o frontend. A rota de estatísticas realiza as consultas diretamente no banco, pois os dados não sofrem alterações frequentes, garantindo consistência.
-
-As respostas da API retornam os dados juntamente com metadados de paginação, facilitando o consumo no frontend.
-
-O frontend foi desenvolvido em Vue.js, exibindo uma tabela paginada de operadoras, busca por CNPJ ou razão social, gráfico com a distribuição de despesas por UF utilizando Chart.js e uma página de detalhes da operadora com o histórico de despesas. A busca foi implementada no servidor, evitando o carregamento desnecessário de grandes volumes de dados no cliente. Para gerenciamento de estado foram utilizados composables do Vue 3, suficientes para a complexidade da aplicação.
-
-Para executar o projeto, no backend basta instalar as dependências com pip install -r requirements.txt e iniciar o servidor com uvicorn main:app --reload. No frontend, executar npm install e npm run dev.
+### 🗄️ Fase 3: Modelagem & Banco de Dados (MySQL)
+* **Abordagem Normalizada:** Criação e estruturação da arquitetura do banco de dados utilizando MySQL. Foi escolhida uma modelagem normalizada para garantir a performance de leitura, separando estrategicamente as tabelas de:
+  * `operadoras`
+  * `despesas_consolidadas`
+  * `dados_agregados`
+* **Escalabilidade:** A decisão arquitetural foi tomada considerando o alto volume de dados, garantindo a possibilidade de crescimento escalável para novos trimestres e assegurando consultas analíticas rápidas e claras.
+* **Precisão Financeira:** Para os valores monetários, utilizou-se estritamente o tipo `DECIMAL` (evitando problemas de arredondamento de ponto flutuante), e para as datas, foram estruturados campos separados de **ano** e **trimestre**, otimizando a indexação e filtros.
